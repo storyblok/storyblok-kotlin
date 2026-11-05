@@ -104,6 +104,8 @@ public data class BlockHints(
      * counts selections: a new number is a new request, even for the block asked for last time.
      */
     public val focusRequest: Int = 0,
+    /** Where the author last changed the story, to bring into view, or `null` before they have. */
+    public val edited: BlockEdit? = null,
 )
 
 /**
