@@ -34,6 +34,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.captureToImage
@@ -102,6 +103,7 @@ class VisualEditorTest {
         val opened = mutableListOf<String>()
         val performed = mutableListOf<BlockAction>()
         val openedBreadcrumbs = mutableListOf<String>()
+        val menuRequests = mutableListOf<String>()
         override val selectedBlock = MutableStateFlow<SelectedBlock?>(null)
         override val hints = MutableStateFlow(BlockHints())
 
@@ -126,6 +128,11 @@ class VisualEditorTest {
         override fun openBreadcrumb(breadcrumb: BlockBreadcrumb) {
             openedBreadcrumbs += breadcrumb.uid
             selectedBlock.value = SelectedBlock(breadcrumb.uid, reveal = selectedBlock.value?.reveal ?: 0)
+        }
+
+        // As the real bridge does: the selection is left as the editor made it.
+        override fun requestMenu(block: Component) {
+            menuRequests += block.uid
         }
 
         override fun dismissHover() = hints.update { it.copy(hovered = null) }
@@ -914,7 +921,8 @@ class VisualEditorTest {
         editor.selectedBlock.value = SelectedBlock("c1", reveal = 2)
         waitForIdle()
 
-        assertEquals(listOf("c1", "c1"), editor.opened)
+        assertEquals(listOf("c1"), editor.opened)
+        assertEquals(listOf("c1"), editor.menuRequests)
     }
 
     @Test
@@ -939,7 +947,9 @@ class VisualEditorTest {
         editor.selectedBlock.value = SelectedBlock("c2")
         waitForIdle()
 
-        assertEquals(listOf("c2"), editor.opened)
+        // Asked for without being opened as a tap would open it, which would cancel the scroll to it.
+        assertEquals(listOf("c2"), editor.menuRequests)
+        assertEquals(emptyList(), editor.opened)
     }
 
     @Test
@@ -951,6 +961,7 @@ class VisualEditorTest {
         waitForIdle()
 
         assertEquals(listOf("c1"), editor.opened)
+        assertEquals(emptyList(), editor.menuRequests)
     }
 
     @Test
@@ -1019,7 +1030,29 @@ class VisualEditorTest {
             }
         }
 
-        editor.hints.value = BlockHints(highlighted = listOf("c2", "c8"), highlightedFocus = "c8")
+        editor.hints.value = BlockHints(highlighted = listOf("c2", "c8"), highlightedFocus = "c8", focusRequest = 1)
+        waitForIdle()
+
+        onNodeWithTag("c8").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a block highlighted again is brought back into view`() = runComposeUiTest {
+        val editor = Editor()
+        setContent {
+            Previewed(editor) {
+                Column(Modifier.size(width = 200.dp, height = 250.dp).verticalScroll(rememberScrollState())) {
+                    (1..10).forEach { blocks.Block(card("c$it")) }
+                }
+            }
+        }
+        editor.hints.value = BlockHints(highlighted = listOf("c8"), highlightedFocus = "c8", focusRequest = 1)
+        waitForIdle()
+        onNodeWithTag("c1").performScrollTo()
+        waitForIdle()
+        onNodeWithTag("c8").assertIsNotDisplayed()
+
+        editor.hints.value = BlockHints(highlighted = listOf("c8"), highlightedFocus = "c8", focusRequest = 2)
         waitForIdle()
 
         onNodeWithTag("c8").assertIsDisplayed()

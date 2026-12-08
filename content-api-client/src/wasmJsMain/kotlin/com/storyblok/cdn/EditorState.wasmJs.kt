@@ -56,6 +56,15 @@ internal class EditorState(private val selection: EditorSelection = EditorSelect
     }
 
     /**
+     * The message asking the editor to describe [block], which it selected without doing so: the one
+     * that opens its form, sent without taking it for a tap, so that the selection is left as it is.
+     */
+    fun menuRequest(block: EditableBlock, resolveRelations: String, fallbackLanguage: String?): EditAction {
+        context = context.copy(storyId = block.id)
+        return edit(block, resolveRelations, fallbackLanguage)
+    }
+
+    /**
      * The message asking the editor to do [action] to the selected block, or `null` when its menu does
      * not offer that action.
      */

@@ -99,6 +99,11 @@ public data class BlockHints(
     public val highlighted: List<String> = emptyList(),
     /** The highlighted block to bring into view, if any is off screen. */
     public val highlightedFocus: String? = null,
+    /**
+     * Counts the editor's requests to bring [highlightedFocus] into view, as [SelectedBlock.reveal]
+     * counts selections: a new number is a new request, even for the block asked for last time.
+     */
+    public val focusRequest: Int = 0,
 )
 
 /**
@@ -211,7 +216,7 @@ internal fun hintsAfter(message: JsonObject, hints: BlockHints): BlockHints = wh
     "highlightComponent" -> hints.copy(
         highlighted = (message["componentIds"] as? JsonArray).orEmpty().mapNotNull { id -> id.string()?.takeIf { it.isNotEmpty() } },
         highlightedFocus = message.string("componentId")?.takeIf { it.isNotEmpty() },
-    )
+    ).let { if (it.highlightedFocus == null) it else it.copy(focusRequest = hints.focusRequest + 1) }
     "enterComponent" -> hints.copy(hovered = null)
     else -> hints
 }

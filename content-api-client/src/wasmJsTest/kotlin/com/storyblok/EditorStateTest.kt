@@ -245,6 +245,41 @@ class EditorStateTest {
     }
 
     @Test
+    fun `a moved block's menu is asked for in its story`() {
+        receive(editedTeaser)
+        receive("""{"action": "movedBlock", "blockId": "u3"}""")
+
+        val message = state.menuRequest(EditableBlock(name = "teaser", uid = "u3", id = "42"), "", null)
+
+        assertEquals("edit", message.action)
+        assertEquals(listOf("teaser", "u3", "42"), listOf(message.dataC.name, message.dataC.uid, message.dataC.id))
+    }
+
+    @Test
+    fun `asking for a moved block's menu still brings it into view where its content puts it`() {
+        receive(editedTeaser)
+        receive("""{"action": "movedBlock", "blockId": "u3"}""")
+        state.menuRequest(EditableBlock(name = "teaser", uid = "u3", id = "42"), "", null)
+        // The editor describes it, and then sends the content that moves it.
+        receive(editedTeaser)
+        receive("""{"action": "input", "story": {"id": 42, "content": {}}}""")
+
+        assertEquals(3, state.selectedBlock.value?.reveal)
+        assertEquals(BlockAction.entries - BlockAction.Copy, state.selectedBlock.value?.menu?.actions)
+    }
+
+    @Test
+    fun `a block whose menu was asked for is still brought into view when picked in the form`() {
+        receive(editedTeaser)
+        receive("""{"action": "movedBlock", "blockId": "u3"}""")
+        state.menuRequest(EditableBlock(name = "teaser", uid = "u3", id = "42"), "", null)
+
+        receive("""{"action": "enterComponent", "storyId": "42", "componentId": "u3"}""")
+
+        assertEquals(3, state.selectedBlock.value?.reveal)
+    }
+
+    @Test
     fun `the story being edited is known from its updates`() {
         receive("""{"action": "input", "story": {"id": 42, "content": {}}}""")
         receive(editedTeaser)
@@ -297,7 +332,16 @@ class EditorStateTest {
     fun `the editor highlights blocks and names one to bring into view`() {
         receive("""{"action": "highlightComponent", "storyId": "42", "componentIds": ["u2", "u3"], "componentId": "u3"}""")
 
-        assertEquals(BlockHints(highlighted = listOf("u2", "u3"), highlightedFocus = "u3"), state.hints.value)
+        assertEquals(BlockHints(highlighted = listOf("u2", "u3"), highlightedFocus = "u3", focusRequest = 1), state.hints.value)
+    }
+
+    @Test
+    fun `highlighting the same block again asks for it again`() {
+        val highlight = """{"action": "highlightComponent", "storyId": "42", "componentIds": ["u3"], "componentId": "u3"}"""
+        receive(highlight)
+        receive(highlight)
+
+        assertEquals(2, state.hints.value.focusRequest)
     }
 
     @Test
@@ -306,7 +350,7 @@ class EditorStateTest {
 
         receive("""{"action": "highlightComponent", "storyId": "42", "componentIds": []}""")
 
-        assertEquals(BlockHints(), state.hints.value)
+        assertEquals(BlockHints(focusRequest = 1), state.hints.value)
     }
 
     @Test

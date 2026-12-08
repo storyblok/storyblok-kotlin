@@ -382,6 +382,11 @@ private class VisualEditor(
         inbox.state.open(breadcrumb, resolveRelations, fallbackLanguage)?.let { window.parent.postMessage(it, editorOrigin) }
     }
 
+    override fun requestMenu(block: Component) {
+        val editable = block.editableBlock() ?: return
+        window.parent.postMessage(inbox.state.menuRequest(editable, resolveRelations, fallbackLanguage), editorOrigin)
+    }
+
     override fun dismissHover() = inbox.state.dismissHover()
 
     override fun destroy(): Unit = window.removeEventListener(MESSAGE, listener)

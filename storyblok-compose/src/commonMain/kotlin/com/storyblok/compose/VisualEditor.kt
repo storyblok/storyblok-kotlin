@@ -48,7 +48,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 
@@ -105,6 +104,12 @@ internal class VisualEditor(
      * [shown] once: so that the user can scroll away. It follows it again only if that item moves.
      */
     val followed: FollowedLists = FollowedLists()
+
+    /**
+     * The [BlockHints.focusRequest] last brought into view. Each is shown once, as each selection is, so
+     * that a block coming back into composition does not bring itself into view again.
+     */
+    var shownHighlight: Int = 0
 
     /**
      * Where the selected block is in the window, clipped to what of it is on screen, for its
@@ -232,16 +237,21 @@ internal fun Modifier.editable(block: Component, editor: VisualEditor): Modifier
                     if (editor.awaitingMenu == block.uid) editor.awaitingMenu = null
                 } else if (editor.awaitingMenu != block.uid) {
                     editor.awaitingMenu = block.uid
-                    editor.bridge.openBlock(current)
+                    // Not opened as a tap would open it, which would cancel the scroll to a block just moved.
+                    editor.bridge.requestMenu(current)
                 }
             }
     }
 
     LaunchedEffect(editor, requester, block.uid) {
-        snapshotFlow { block.uid.isNotEmpty() && editor.hints.value.highlightedFocus == block.uid }
-            .filter { it }
-            // Launched apart, so that a scroll the author interrupts cancels only itself, not this collector.
-            .collect { launch { requester.bringIntoView() } }
+        snapshotFlow { editor.hints.value.takeIf { block.uid.isNotEmpty() && it.highlightedFocus == block.uid }?.focusRequest }
+            .filterNotNull()
+            .collect { request ->
+                if (editor.shownHighlight == request) return@collect
+                editor.shownHighlight = request
+                // Launched apart, so that a scroll the author interrupts cancels only itself, not this collector.
+                launch { requester.bringIntoView() }
+            }
     }
 
     DisposableEffect(editor, block.uid) {

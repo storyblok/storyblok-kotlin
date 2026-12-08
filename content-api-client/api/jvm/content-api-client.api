@@ -31,14 +31,16 @@ public final class com/storyblok/cdn/BlockBreadcrumb {
 
 public final class com/storyblok/cdn/BlockHints {
 	public fun <init> ()V
-	public fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;I)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Ljava/util/List;
 	public final fun component3 ()Ljava/lang/String;
-	public final fun copy (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;)Lcom/storyblok/cdn/BlockHints;
-	public static synthetic fun copy$default (Lcom/storyblok/cdn/BlockHints;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;ILjava/lang/Object;)Lcom/storyblok/cdn/BlockHints;
+	public final fun component4 ()I
+	public final fun copy (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;I)Lcom/storyblok/cdn/BlockHints;
+	public static synthetic fun copy$default (Lcom/storyblok/cdn/BlockHints;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;IILjava/lang/Object;)Lcom/storyblok/cdn/BlockHints;
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFocusRequest ()I
 	public final fun getHighlighted ()Ljava/util/List;
 	public final fun getHighlightedFocus ()Ljava/lang/String;
 	public final fun getHovered ()Ljava/lang/String;
@@ -72,6 +74,7 @@ public final class com/storyblok/cdn/NoVisualEditor : com/storyblok/cdn/Storyblo
 	public fun openBlock (Lcom/storyblok/cdn/schema/Component;)V
 	public fun openBreadcrumb (Lcom/storyblok/cdn/BlockBreadcrumb;)V
 	public fun perform (Lcom/storyblok/cdn/BlockAction;)V
+	public fun requestMenu (Lcom/storyblok/cdn/schema/Component;)V
 	public fun story (Lcom/storyblok/cdn/schema/Story;Lio/ktor/util/reflect/TypeInfo;I)Lkotlinx/coroutines/flow/Flow;
 }
 
@@ -102,6 +105,7 @@ public abstract interface class com/storyblok/cdn/StoryblokBridge {
 	public abstract fun openBlock (Lcom/storyblok/cdn/schema/Component;)V
 	public fun openBreadcrumb (Lcom/storyblok/cdn/BlockBreadcrumb;)V
 	public fun perform (Lcom/storyblok/cdn/BlockAction;)V
+	public fun requestMenu (Lcom/storyblok/cdn/schema/Component;)V
 	public abstract fun story (Lcom/storyblok/cdn/schema/Story;Lio/ktor/util/reflect/TypeInfo;I)Lkotlinx/coroutines/flow/Flow;
 }
 
@@ -110,6 +114,7 @@ public final class com/storyblok/cdn/StoryblokBridge$DefaultImpls {
 	public static fun getHints (Lcom/storyblok/cdn/StoryblokBridge;)Lkotlinx/coroutines/flow/StateFlow;
 	public static fun openBreadcrumb (Lcom/storyblok/cdn/StoryblokBridge;Lcom/storyblok/cdn/BlockBreadcrumb;)V
 	public static fun perform (Lcom/storyblok/cdn/StoryblokBridge;Lcom/storyblok/cdn/BlockAction;)V
+	public static fun requestMenu (Lcom/storyblok/cdn/StoryblokBridge;Lcom/storyblok/cdn/schema/Component;)V
 }
 
 public abstract interface class com/storyblok/cdn/StoryblokClient {

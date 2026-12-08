@@ -86,6 +86,15 @@ public interface StoryblokBridge {
      */
     public fun openBreadcrumb(breadcrumb: BlockBreadcrumb): Unit = Unit
 
+    /**
+     * Asks the editor to describe [block]'s [menu][SelectedBlock.menu], for a block it selected without
+     * describing it, such as one it has just moved. The editor's form opens on it, as it does for
+     * [openBlock], but the selection is left as the editor made it: unlike a tap, this does not say
+     * the block is on screen, so a block still on its way to where it was moved is still brought into
+     * view there.
+     */
+    public fun requestMenu(block: Component): Unit = Unit
+
     /** The blocks the editor is pointing the author at, other than the selected one. */
     public val hints: StateFlow<BlockHints> get() = NO_HINTS
 

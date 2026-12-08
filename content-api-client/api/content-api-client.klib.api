@@ -72,6 +72,7 @@ abstract interface com.storyblok.cdn/StoryblokBridge { // com.storyblok.cdn/Stor
     open fun dismissHover() // com.storyblok.cdn/StoryblokBridge.dismissHover|dismissHover(){}[0]
     open fun openBreadcrumb(com.storyblok.cdn/BlockBreadcrumb) // com.storyblok.cdn/StoryblokBridge.openBreadcrumb|openBreadcrumb(com.storyblok.cdn.BlockBreadcrumb){}[0]
     open fun perform(com.storyblok.cdn/BlockAction) // com.storyblok.cdn/StoryblokBridge.perform|perform(com.storyblok.cdn.BlockAction){}[0]
+    open fun requestMenu(com.storyblok.cdn.schema/Component) // com.storyblok.cdn/StoryblokBridge.requestMenu|requestMenu(com.storyblok.cdn.schema.Component){}[0]
 }
 
 abstract interface com.storyblok.cdn/StoryblokClient { // com.storyblok.cdn/StoryblokClient|null[0]
@@ -473,8 +474,10 @@ final class com.storyblok.cdn/BlockBreadcrumb { // com.storyblok.cdn/BlockBreadc
 }
 
 final class com.storyblok.cdn/BlockHints { // com.storyblok.cdn/BlockHints|null[0]
-    constructor <init>(kotlin/String? = ..., kotlin.collections/List<kotlin/String> = ..., kotlin/String? = ...) // com.storyblok.cdn/BlockHints.<init>|<init>(kotlin.String?;kotlin.collections.List<kotlin.String>;kotlin.String?){}[0]
+    constructor <init>(kotlin/String? = ..., kotlin.collections/List<kotlin/String> = ..., kotlin/String? = ..., kotlin/Int = ...) // com.storyblok.cdn/BlockHints.<init>|<init>(kotlin.String?;kotlin.collections.List<kotlin.String>;kotlin.String?;kotlin.Int){}[0]
 
+    final val focusRequest // com.storyblok.cdn/BlockHints.focusRequest|{}focusRequest[0]
+        final fun <get-focusRequest>(): kotlin/Int // com.storyblok.cdn/BlockHints.focusRequest.<get-focusRequest>|<get-focusRequest>(){}[0]
     final val highlighted // com.storyblok.cdn/BlockHints.highlighted|{}highlighted[0]
         final fun <get-highlighted>(): kotlin.collections/List<kotlin/String> // com.storyblok.cdn/BlockHints.highlighted.<get-highlighted>|<get-highlighted>(){}[0]
     final val highlightedFocus // com.storyblok.cdn/BlockHints.highlightedFocus|{}highlightedFocus[0]
@@ -485,7 +488,8 @@ final class com.storyblok.cdn/BlockHints { // com.storyblok.cdn/BlockHints|null[
     final fun component1(): kotlin/String? // com.storyblok.cdn/BlockHints.component1|component1(){}[0]
     final fun component2(): kotlin.collections/List<kotlin/String> // com.storyblok.cdn/BlockHints.component2|component2(){}[0]
     final fun component3(): kotlin/String? // com.storyblok.cdn/BlockHints.component3|component3(){}[0]
-    final fun copy(kotlin/String? = ..., kotlin.collections/List<kotlin/String> = ..., kotlin/String? = ...): com.storyblok.cdn/BlockHints // com.storyblok.cdn/BlockHints.copy|copy(kotlin.String?;kotlin.collections.List<kotlin.String>;kotlin.String?){}[0]
+    final fun component4(): kotlin/Int // com.storyblok.cdn/BlockHints.component4|component4(){}[0]
+    final fun copy(kotlin/String? = ..., kotlin.collections/List<kotlin/String> = ..., kotlin/String? = ..., kotlin/Int = ...): com.storyblok.cdn/BlockHints // com.storyblok.cdn/BlockHints.copy|copy(kotlin.String?;kotlin.collections.List<kotlin.String>;kotlin.String?;kotlin.Int){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // com.storyblok.cdn/BlockHints.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.storyblok.cdn/BlockHints.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // com.storyblok.cdn/BlockHints.toString|toString(){}[0]
