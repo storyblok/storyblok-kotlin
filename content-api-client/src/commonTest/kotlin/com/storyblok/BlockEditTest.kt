@@ -56,6 +56,26 @@ class BlockEditTest {
     }
 
     @Test
+    fun `the first block in a field that was missing is the edit`() {
+        val card = """{"_uid": "new", "component": "card"}"""
+
+        assertEquals(
+            BlockEdit("new", ancestors = listOf("page")),
+            edit("""{"_uid": "page", "component": "page"}""", """{"_uid": "page", "component": "page", "body": [$card]}"""),
+        )
+    }
+
+    @Test
+    fun `the first block in a field that was null is the edit`() {
+        val card = """{"_uid": "new", "component": "card"}"""
+
+        assertEquals(
+            BlockEdit("new", ancestors = listOf("page")),
+            edit("""{"_uid": "page", "component": "page", "body": null}""", """{"_uid": "page", "component": "page", "body": [$card]}"""),
+        )
+    }
+
+    @Test
     fun `a block removed or moved is an edit to the block holding it`() {
         assertEquals(BlockEdit("page"), edit(page(teaser("a", "One"), teaser("b", "Two")), page(teaser("b", "Two"))))
         assertEquals(BlockEdit("page"), edit(page(teaser("a", "One"), teaser("b", "Two")), page(teaser("b", "Two"), teaser("a", "One"))))

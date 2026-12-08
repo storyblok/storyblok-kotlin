@@ -114,7 +114,8 @@ private fun changed(previous: JsonElement?, next: JsonElement, spot: Spot): Spot
             }
         }
         is JsonArray -> {
-            val before = previous as? JsonArray ?: return spot
+            // A field that was missing or null before holds only blocks that are new.
+            val before = previous as? JsonArray ?: JsonArray(emptyList())
             // Indexed once, so that matching every block is linear in the length of the array, not quadratic.
             val beforeByUid = HashMap<String, JsonElement>()
             before.forEach { old -> (old as? JsonObject)?.blockUid()?.let { beforeByUid.getOrPut(it) { old } } }

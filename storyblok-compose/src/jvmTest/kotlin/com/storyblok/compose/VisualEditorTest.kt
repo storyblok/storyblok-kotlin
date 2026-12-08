@@ -1164,12 +1164,18 @@ class VisualEditorTest {
         """{"type": "doc", "content": [${(1..count).joinToString { """{"type": "paragraph", "content": [{"type": "text", "text": "$it"}]}""" }}]}""",
     ) as RichText.Document
 
-    /** A list 250dp tall of [document]'s nodes, 100dp tall each, following edits to them as the default document does. */
+    /**
+     * A list 250dp tall of [document]'s nodes, 100dp tall each and headings 200dp, following edits to them
+     * as the default document does.
+     */
     @Composable
     private fun Document(document: RichText.Document, state: LazyListState) {
         FollowEdits(document, state)
         LazyColumn(Modifier.size(width = 200.dp, height = 250.dp), state = state) {
-            items(document.content.size) { Box(Modifier.testTag("node$it").fillMaxWidth().height(100.dp)) }
+            items(document.content.size) {
+                val height = if (document.content[it] is RichText.Heading) 200.dp else 100.dp
+                Box(Modifier.testTag("node$it").fillMaxWidth().height(height))
+            }
         }
     }
 
@@ -1229,6 +1235,32 @@ class VisualEditorTest {
         waitForIdle()
 
         onNodeWithTag("node20").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a node made taller by a change of formatting is brought wholly into view`() = runComposeUiTest {
+        val editor = Editor()
+        val state = LazyListState()
+        var shown by mutableStateOf(document(20))
+        setContent { Previewed(editor) { Document(shown, state) } }
+
+        // The second node, wholly on screen, becomes a heading with the same text. The edit matches the
+        // document from before the change too, and arrives before the document that makes the node taller.
+        editor.hints.value = BlockHints(edited = nodeEdit(1, 20))
+        waitForIdle()
+        assertEquals(0, state.firstVisibleItemScrollOffset)
+        shown = Json.decodeFromString(
+            RichText.serializer(),
+            """{"type": "doc", "content": [${(1..20).joinToString {
+                if (it == 2) """{"type": "heading", "attrs": {"level": 1}, "content": [{"type": "text", "text": "2"}]}"""
+                else """{"type": "paragraph", "content": [{"type": "text", "text": "$it"}]}"""
+            }}]}""",
+        ) as RichText.Document
+        waitForIdle()
+
+        // Its bottom, at 300dp, was below the list's 250dp.
+        assertEquals(0, state.firstVisibleItemIndex)
+        assertEquals(50.dp, with(density) { state.firstVisibleItemScrollOffset.toDp() })
     }
 
     @Test

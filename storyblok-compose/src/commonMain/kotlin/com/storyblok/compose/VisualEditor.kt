@@ -165,7 +165,15 @@ internal class VisualEditor(
  * A request a lazy list followed, to the item at [index] in the whole list: a [SelectedBlock.reveal], or
  * a [BlockEdit.serial].
  */
-internal data class Followed(val reveal: Int, val index: Int)
+internal data class Followed(
+    val reveal: Int,
+    val index: Int,
+    /**
+     * What the request was followed in, when the same request can be met again in newer content: the
+     * rich text document an edit was found in, which the edited document can arrive after.
+     */
+    val content: Any? = null,
+)
 
 /**
  * What the most recent [capacity] lazy lists followed, the least recently followed forgotten first.
@@ -460,13 +468,23 @@ public fun FollowEdits(document: RichText.Document, state: LazyListState) {
     val before = remember(state) { document }
 
     // The document is read here as well as the edit, as the edit arrives before the document it edits.
+    // An edit that only changes formatting is found in the document from before it too, which has the
+    // same nodes with the same text, so the edited document is followed again as it arrives: its node
+    // may be taller.
     LaunchedEffect(editor, state) {
-        snapshotFlow { editor.hints.value.edited?.let { edit -> edit.nodeIn(current, before)?.let { edit.serial to it } } }
+        snapshotFlow { editor.hints.value.edited?.let { edit -> edit.nodeIn(current, before)?.let { edit.serial to current } } }
             .filterNotNull()
-            .collect { (serial, index) ->
-                if (editor.followedEdits[state]?.reveal == serial) return@collect
-                editor.followedEdits[state] = Followed(serial, index)
-                // Launched apart, so that a scroll the author interrupts cancels only itself, not this collector.
+            .collectLatest {
+                // Once the document is laid out, as for a selection, and read again then.
+                repeat(2) { withFrameNanos {} }
+                val document = current
+                val edit = editor.hints.value.edited ?: return@collectLatest
+                val index = edit.nodeIn(document, before) ?: return@collectLatest
+                val followed = editor.followedEdits[state]
+                if (followed?.reveal == edit.serial && followed.content == document) return@collectLatest
+                editor.followedEdits[state] = Followed(edit.serial, index, document)
+                // Launched apart, so that neither a scroll the author interrupts nor the next edit cancels
+                // this collector, or each other.
                 launch { state.reveal(index) }
             }
     }
